@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Витражные Животные | Коллекция</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;600;700&family=Playfair+Display:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        /* --- ОСНОВНЫЕ СТИЛИ --- */
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            font-family: 'Montserrat', sans-serif;
+            color: #f0f0f0;
+            overflow-x: hidden;
+            line-height: 1.6;
+            position: relative;
+        }
+
+        /* --- ФОН: ВИТРАЖ КАК НА КАРТИНКЕ --- */
+        .stained-glass-container {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            z-index: -2;
+            background: #000;
+            overflow: hidden;
+        }
+
+        .stained-glass-colors {
+            position: absolute;
+            top: -50%; left: -50%; width: 200%; height: 200%;
+            /* Яркие цвета как на референсе: синие, голубые, желтые, розовые */
+            background: 
+                radial-gradient(circle at 20% 30%, #4a90e2 0%, transparent 40%),
+                radial-gradient(circle at 80% 20%, #9b5de5 0%, transparent 40%),
+                radial-gradient(circle at 40% 80%, #f4d35e 0%, transparent 40%),
+                radial-gradient(circle at 90% 70%, #ee4540 0%, transparent 40%),
+                radial-gradient(circle at 10% 90%, #00bbf9 0%, transparent 40%),
+                radial-gradient(circle at 60% 50%, #5d7a9e 0%, transparent 50%),
+                radial-gradient(circle at 30% 60%, #e8c5d8 0%, transparent 40%);
+            background-blend-mode: screen;
+            filter: url('#vitral-filter');
+            opacity: 0.8;
+        }
+
+        /* Темная вуаль поверх витража */
+        .vignette {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            z-index: -1;
+            pointer-events: none;
+            background: rgba(0, 0, 0, 0.7);
+        }
+
+        h1, h2, h3 { font-family: 'Playfair Display', serif; }
+        a { text-decoration: none; color: inherit; transition: 0.3s; }
+        ul { list-style: none; }
+        img { max-width: 100%; display: block; }
+
+        /* --- НАВИГАЦИЯ --- */
+        nav {
+            position: fixed;
+            top: 0; width: 100%;
+            padding: 20px 50px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(0, 0, 0, 0.85);
+            backdrop-filter: blur(10px);
+            z-index: 1000;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+        .logo { 
+            font-size: 22px; 
+            font-weight: 700; 
+            letter-spacing: 1px; 
+            text-transform: uppercase; 
+            background: linear-gradient(90deg, #c9b1e8, #e8c5d8);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .nav-links { display: flex; gap: 30px; }
+        .nav-links a { font-size: 14px; text-transform: uppercase; letter-spacing: 1px; font-weight: 600; }
+        .nav-links a:hover { color: #c9b1e8; text-shadow: 0 0 10px rgba(201, 177, 232, 0.5); }
+
+        /* --- ГЛАВНЫЙ ЭКРАН --- */
+        .hero {
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 20px;
+        }
+        .hero h1 {
+            font-size: 4.5rem;
+            margin-bottom: 20px;
+            line-height: 1.1;
+            background: linear-gradient(135deg, #fff 0%, #c9b1e8 50%, #e8c5d8 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            filter: drop-shadow(0 0 20px rgba(201, 177, 232, 0.5));
+        }
+        .hero p { max-width: 600px; color: #eee; margin-bottom: 40px; font-size: 1.1rem; font-weight: 300; }
+        .btn {
+            padding: 15px 40px;
+            border: 1px solid rgba(201, 177, 232, 0.6);
+            border-radius: 50px;
+            color: #fff;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-size: 0.9rem;
+            background: rgba(201, 177, 232, 0.2);
+            backdrop-filter: blur(5px);
+        }
+        .btn:hover { background: #c9b1e8; color: #000; box-shadow: 0 0 30px rgba(201, 177, 232, 0.7); transform: translateY(-3px); }
+
+        /* --- СЕКЦИИ --- */
+        section { padding: 100px 20px; max-width: 1200px; margin: 0 auto; position: relative; }
+        .section-title {
+            text-align: center;
+            font-size: 3rem;
+            margin-bottom: 60px;
+            position: relative;
+            display: inline-block;
+            left: 50%;
+            transform: translateX(-50%);
+            color: #fff;
+            text-shadow: 0 2px 10px rgba(0,0,0,0.8);
+        }
+        .section-title::after {
+            content: '';
+            display: block;
+            width: 80px;
+            height: 3px;
+            background: linear-gradient(90deg, #c9b1e8, #e8c5d8);
+            margin: 15px auto 0;
+            box-shadow: 0 0 10px rgba(201, 177, 232, 0.6);
+        }
+
+        /* --- О ПРОЕКТЕ --- */
+        .about-content { display: grid; grid-template-columns: 1fr 1fr; gap: 50px; align-items: center; }
+        .about-text p { margin-bottom: 20px; color: #ddd; font-size: 1.05rem; }
+        .features-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+        .feature-card {
+            background: rgba(10, 10, 15, 0.8);
+            padding: 25px;
+            border-radius: 10px;
+            border: 1px solid rgba(255,255,255,0.15);
+            transition: 0.3s;
+            backdrop-filter: blur(5px);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.5);
+        }
+        .feature-card:hover { border-color: #c9b1e8; transform: translateY(-5px); background: rgba(20, 20, 30, 0.9); }
+        .feature-card h3 { color: #f4d9a8; margin-bottom: 10px; font-size: 1.2rem; }
+        .feature-card p { font-size: 0.9rem; color: #ccc; }
+
+        /* --- КОЛЛЕКЦИЯ --- */
+        .collection-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 40px;
+        }
+        .card {
+            background: rgba(10, 10, 15, 0.85);
+            border: 1px solid rgba(255,255,255,0.15);
+            border-radius: 12px;
+            overflow: hidden;
+            transition: all 0.4s ease;
+            backdrop-filter: blur(5px);
+            box-shadow: 0 5px 20px rgba(0,0,0,0.6);
+        }
+        .card:hover { transform: translateY(-10px); border-color: #e8c5d8; box-shadow: 0 15px 40px rgba(0,0,0,0.8), 0 0 25px rgba(232, 197, 216, 0.2); }
+        .card-img {
+            width: 100%;
+            height: 420px;
+            object-fit: cover;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            transition: transform 0.5s;
+        }
+        .card:hover .card-img { transform: scale(1.05); }
+        .card-info { padding: 25px; }
+        .card-info h3 { color: #f4d9a8; margin-bottom: 12px; font-size: 1.6rem; }
+        .card-info p { color: #ccc; font-size: 0.95rem; line-height: 1.6; }
+
+        /* --- ТЕХНИКА --- */
+        .technique-text { text-align: center; max-width: 800px; margin: 0 auto 40px; color: #ddd; font-size: 1.1rem; }
+        .colors { display: flex; justify-content: center; gap: 25px; flex-wrap: wrap; }
+        .color-dot {
+            width: 60px; height: 60px;
+            border-radius: 50%;
+            border: 2px solid rgba(255,255,255,0.4);
+            box-shadow: 0 0 15px currentColor;
+            transition: transform 0.3s;
+        }
+        .color-dot:hover { transform: scale(1.2) rotate(10deg); }
+
+        /* --- ГАЛЕРЕЯ --- */
+        .gallery-wrap {
+            display: flex;
+            overflow-x: auto;
+            gap: 20px;
+            padding: 20px 10px 40px;
+            scroll-snap-type: x mandatory;
+            scrollbar-width: thin;
+            scrollbar-color: #c9b1e8 #111;
+        }
+        .gallery-wrap::-webkit-scrollbar { height: 8px; }
+        .gallery-wrap::-webkit-scrollbar-track { background: #111; }
+        .gallery-wrap::-webkit-scrollbar-thumb { background: #c9b1e8; border-radius: 4px; }
+        
+        .gallery-item {
+            min-width: 280px;
+            height: 380pxПонял! Возвращаю весь стиль шрифтов и оформления обратно (как в лучшей версии), а фон делаю максимально похожим на твою картинку — яркие цветные осколки с четкими темными границами, без размытия.
+
+Вот готовый код:
+
+```html
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Витражные Животные | Коллекция</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;600;700&family=Playfair+Display:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        /* --- ОСНОВНЫЕ СТИЛИ --- */
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            font-family: 'Montserrat', sans-serif;
+            color: #f0f0f0;
+            overflow-x: hidden;
+            line-height: 1.6;
+            position: relative;
+        }
+
+        /* --- ФОН: ВИТРАЖ КАК НА КАРТИНКЕ --- */
+        .stained-glass-container {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            z-index: -2;
+            background: #000;
+            overflow: hidden;
+        }
+
+        .stained-glass-colors {
+            position: absolute;
+            top: -50%; left: -50%; width: 200%; height: 200%;
+            /* Яркие цвета как на референсе: синие, голубые, желтые, розовые */
+            background: 
+                radial-gradient(circle at 20% 30%, #4a90e2 0%, transparent 40%),
+                radial-gradient(circle at 80% 20%, #9b5de5 0%, transparent 40%),
+                radial-gradient(circle at 40% 80%, #f4d35e 0%, transparent 40%),
+                radial-gradient(circle at 90% 70%, #ee4540 0%, transparent 40%),
+                radial-gradient(circle at 10% 90%, #00bbf9 0%, transparent 40%),
+                radial-gradient(circle at 60% 50%, #5d7a9e 0%, transparent 50%),
+                radial-gradient(circle at 30% 60%, #e8c5d8 0%, transparent 40%);
+            background-blend-mode: screen;
+            filter: url('#vitral-filter');
+            opacity: 0.8;
+        }
+
+        /* Темная вуаль поверх витража */
+        .vignette {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            z-index: -1;
+            pointer-events: none;
+            background: rgba(0, 0, 0, 0.7);
+        }
+
+        h1, h2, h3 { font-family: 'Playfair Display', serif; }
+        a { text-decoration: none; color: inherit; transition: 0.3s; }
+        ul { list-style: none; }
+        img { max-width: 100%; display: block; }
+
+        /* --- НАВИГАЦИЯ --- */
+        nav {
+            position: fixed;
+            top: 0; width: 100%;
+            padding: 20px 50px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(0, 0, 0, 0.85);
+            backdrop-filter: blur(10px);
+            z-index: 1000;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+        .logo { 
+            font-size: 22px; 
+            font-weight: 700; 
+            letter-spacing: 1px; 
+            text-transform: uppercase; 
+            background: linear-gradient(90deg, #c9b1e8, #e8c5d8);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .nav-links { display: flex; gap: 30px; }
+        .nav-links a { font-size: 14px; text-transform: uppercase; letter-spacing: 1px; font-weight: 600; }
+        .nav-links a:hover { color: #c9b1e8; text-shadow: 0 0 10px rgba(201, 177, 232, 0.5); }
+
+        /* --- ГЛАВНЫЙ ЭКРАН --- */
+        .hero {
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 20px;
+        }
+        .hero h1 {
+            font-size: 4.5rem;
+            margin-bottom: 20px;
+            line-height: 1.1;
+            background: linear-gradient(135deg, #fff 0%, #c9b1e8 50%, #e8c5d8 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            filter: drop-shadow(0 0 20px rgba(201, 177, 232, 0.5));
+        }
+        .hero p { max-width: 600px; color: #eee; margin-bottom: 40px; font-size: 1.1rem; font-weight: 300; }
+        .btn {
+            padding: 15px 40px;
+            border: 1px solid rgba(201, 177, 232, 0.6);
+            border-radius: 50px;
+            color: #fff;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-size: 0.9rem;
+            background: rgba(201, 177, 232, 0.2);
+            backdrop-filter: blur(5px);
+        }
+        .btn:hover { background: #c9b1e8; color: #000; box-shadow: 0 0 30px rgba(201, 177, 232, 0.7); transform: translateY(-3px); }
+
+        /* --- СЕКЦИИ --- */
+        section { padding: 100px 20px; max-width: 1200px; margin: 0 auto; position: relative; }
+        .section-title {
+            text-align: center;
+            font-size: 3rem;
+            margin-bottom: 60px;
+            position: relative;
+            display: inline-block;
+            left: 50%;
+            transform: translateX(-50%);
+            color: #fff;
+            text-shadow: 0 2px 10px rgba(0,0,0,0.8);
+        }
+        .section-title::after {
+            content: '';
+            display: block;
+            width: 80px;
+            height: 3px;
+            background: linear-gradient(90deg, #c9b1e8, #e8c5d8);
+            margin: 15px auto 0;
+            box-shadow: 0 0 10px rgba(201, 177, 232, 0.6);
+        }
+
+        /* --- О ПРОЕКТЕ --- */
+        .about-content { display: grid; grid-template-columns: 1fr 1fr; gap: 50px; align-items: center; }
+        .about-text p { margin-bottom: 20px; color: #ddd; font-size: 1.05rem; }
+        .features-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+        .feature-card {
+            background: rgba(10, 10, 15, 0.8);
+            padding: 25px;
+            border-radius: 10px;
+            border: 1px solid rgba(255,255,255,0.15);
+            transition: 0.3s;
+            backdrop-filter: blur(5px);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.5);
+        }
+        .feature-card:hover { border-color: #c9b1e8; transform: translateY(-5px); background: rgba(20, 20, 30, 0.9); }
+        .feature-card h3 { color: #f4d9a8; margin-bottom: 10px; font-size: 1.2rem; }
+        .feature-card p { font-size: 0.9rem; color: #ccc; }
+
+        /* --- КОЛЛЕКЦИЯ --- */
+        .collection-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 40px;
+        }
+        .card {
+            background: rgba(10, 10, 15, 0.85);
+            border: 1px solid rgba(255,255,255,0.15);
+            border-radius: 12px;
+            overflow: hidden;
+            transition: all 0.4s ease;
+            backdrop-filter: blur(5px);
+            box-shadow: 0 5px 20px rgba(0,0,0,0.6);
+        }
+        .card:hover { transform: translateY(-10px); border-color: #e8c5d8; box-shadow: 0 15px 40px rgba(0,0,0,0.8), 0 0 25px rgba(232, 197, 216, 0.2); }
+        .card-img {
+            width: 100%;
+            height: 420px;
+            object-fit: cover;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            transition: transform 0.5s;
+        }
+        .card:hover .card-img { transform: scale(1.05); }
+        .card-info { padding: 25px; }
+        .card-info h3 { color: #f4d9a8; margin-bottom: 12px; font-size: 1.6rem; }
+        .card-info p { color: #ccc; font-size: 0.95rem; line-height: 1.6; }
+
+        /* --- ТЕХНИКА --- */
+        .technique-text { text-align: center; max-width: 800px; margin: 0 auto 40px; color: #ddd; font-size: 1.1rem; }
+        .colors { display: flex; justify-content: center; gap: 25px; flex-wrap: wrap; }
+        .color-dot {
+            width: 60px; height: 60px;
+            border-radius: 50%;
+            border: 2px solid rgba(255,255,255,0.4);
+            box-shadow: 0 0 15px currentColor;
+            transition: transform 0.3s;
+        }
+        .color-dot:hover { transform: scale(1.2) rotate(10deg); }
+
+        /* --- ГАЛЕРЕЯ --- */
+        .gallery-wrap {
+            display: flex;
+            overflow-x: auto;
+            gap: 20px;
+            padding: 20px 10px 40px;
+            scroll-snap-type: x mandatory;
+            scrollbar-width: thin;
+            scrollbar-color: #c9b1e8 #111;
+        }
+        .gallery-wrap::-webkit-scrollbar { height: 8px; }
+        .gallery-wrap::-webkit-scrollbar-track { background: #111; }
+        .gallery-wrap::-webkit-scrollbar-thumb { background: #c9b1e8; border-radius: 4px; }
+        
+        .gallery-item {
+            min-width: 280px;
+            height: 380px;
+            border-radius: 10px;
+            overflow: hidden;
+            border: 1px solid rgba(255,255,255,0.2);
+            scroll-snap-align: start;
+            flex-shrink: 0;
+            background: #000;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.6);
+        }
+        .gallery-item:hover { border-color: #e8c5d8; box-shadow: 0 0 25px rgba(232, 197, 216, 0.3); }
+        .gallery-item img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.5s; }
+        .gallery-item:hover img { transform: scale(1.1); }
+
+        /* --- КОНТАКТЫ --- */
+        .contact-box {
+            text-align: center;
+            background: rgba(10, 10, 15, 0.85);
+            padding: 50px;
+            border-radius: 20px;
+            border: 1px solid rgba(255,255,255,0.15);
+            max-width: 800px;
+            margin: 0 auto;
+            backdrop-filter: blur(5px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.7);
+        }
+        .contact-text { color: #ddd; margin-bottom: 30px; font-size: 1.1rem; }
+        .contact-btn {
+            display: inline-block;
+            padding: 15px 40px;
+            background: linear-gradient(135deg, #c9b1e8, #e8c5d8);
+            color: #000;
+            font-weight: 700;
+            border-radius: 50px;
+            box-shadow: 0 0 20px rgba(201, 177, 232, 0.5);
+        }
+        .contact-btn:hover { transform: translateY(-3px); box-shadow: 0 0 35px rgba(201, 177, 232, 0.7); }
+
+        /* --- ПОДВАЛ --- */
+        footer { text-align: center; padding: 40px 20px; border-top: 1px solid rgba(255,255,255,0.1); color: #888; font-size: 0.9rem; background: rgba(0,0,0,0.9); }
+
+        /* --- АНИМАЦИИ --- */
+        .fade-in { opacity: 0; transform: translateY(30px); transition: opacity 0.8s ease-out, transform 0.8s ease-out; }
+        .fade-in.visible { opacity: 1; transform: translateY(0); }
+
+        @media (max-width: 768px) {
+            .hero h1 { font-size: 2.8rem; }
+            .nav-links { display: none; }
+            .about-content, .features-grid, .collection-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Фоновые элементы -->
+    <div class="stained-glass-container">
+        <div class="stained-glass-colors"></div>
+    </div>
+    <div class="vignette"></div>
+
+    <!-- SVG Фильтр для создания эффекта витража -->
+    <svg class="svg-filters" style="position: absolute; width: 0; height: 0;">
+        <defs>
+            <filter id="vitral-filter">
+                <!-- Генерация шума -->
+                <feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="4" result="noise" />
+                <!-- Создание четких границ ячеек -->
+                <feComponentTransfer result="highContrast">
+                    <feFuncR type="linear" slope="6" intercept="-2.5" />
+                    <feFuncG type="linear" slope="6" intercept="-2.5" />
+                    <feFuncB type="linear" slope="6" intercept="-2.5" />
+                    <feFuncA type="linear" slope="6" intercept="-2.5" />
+                </feComponentTransfer>
+                <!-- Утолщение границ (эффект свинца) -->
+                <feMorphology operator="dilate" radius="2" in="highContrast" result="dilated" />
+                <!-- Искажение цветов по карте ячеек -->
+                <feDisplacementMap in="SourceGraphic" in2="dilated" scale="50" xChannelSelector="R" yChannelSelector="G" />
+            </filter>
+        </defs>
+    </svg>
+
+    <nav>
+        <div class="logo">Витражные Животные</div>
+        <ul class="nav-links">
+            <li><a href="#about">О проекте</a></li>
+            <li><a href="#collection">Коллекция</a></li>
+            <li><a href="#technique">Техника</a></li>
+            <li><a href="#gallery">Галерея</a></li>
+            <li><a href="#contact">Контакты</a></li>
+        </ul>
+    </nav>
+
+    <header class="hero">
+        <h1 class="fade-in">ВИТРАЖНЫЕ<br>ЖИВОТНЫЕ</h1>
+        <p class="fade-in">Уникальная коллекция одежды. Геометрия австралийского витража и выразительные силуэты животных.</p>
+        <a href="#collection" class="btn fade-in">Смотреть коллекцию</a>
+    </header>
+
+    <section id="about">
+        <h2 class="section-title fade-in">О ПРОЕКТЕ</h2>
+        <div class="about-content">
+            <div class="about-text fade-in">
+                <p><strong>"Витражные животные"</strong> — это бренд одежды, стирающий границы между модой и искусством. Мы создаем уникальные образы, вдохновленные красотой живой природы и магией витражного стекла.</p>
+                <p>Каждая модель выполнена с применением австралийской витражной техники. Наша миссия — помочь вам выразить свою индивидуальность.</p>
+            </div>
+            <div class="features-grid fade-in">
+                <div class="feature-card"><h3>🎨 Эмоциональный дизайн</h3><p>Вещи с характером и историей</p></div>
+                <div class="feature-card"><h3>✨ Уникальность</h3><p>Ручная работа в единственном экземпляре</p></div>
+                <div class="feature-card"><h3>🌍 Инклюзивность</h3><p>Подходит для разных возрастов</p></div>
+                <div class="feature-card"><h3>♻️ Экологичность</h3><p>Износостойкие материалы</p></div>
+            </div>
+        </div>
+    </section>
+
+    <section id="collection">
+        <h2 class="section-title fade-in">КОЛЛЕКЦИЯ</h2>
+        <div class="collection-grid">
+            
+            <div class="card fade-in">
+                <img src="https://i.postimg.cc/kMQr6YyB/2.jpg" alt="Сизоворонка" class="card-img">
+                <div class="card-info">
+                    <h3>Сиреневогрудая сизоворонка</h3>
+                    <p>Полуприлегающий пиджак с лацканами. На спине птица, выполненная в технике австралийского витража. Чёрные брюки расклешённые от колена за счёт вставок из витража.</p>
+                </div>
+            </div>
+
+            <div class="card fade-in">
+                <img src="https://i.postimg.cc/SQ6021Gn/5.jpg" alt="Тукан" class="card-img">
+                <div class="card-info">
+                    <h3>Тукан</h3>
+                    <p>Спортивный костюм с витражным туканом на спине кофты. Прямые штаны на резинке с манжетами. Чёрная основа с ярким витражным декором.</p>
+                </div>
+            </div>
+
+            <div class="card fade-in">
+                <img src="https://i.postimg.cc/PfWGpVMZ/11.jpg" alt="Павлин" class="card-img">
+                <div class="card-info">
+                    <h3>Павлин</h3>
+                    <p>Корсет с открытыми плечами, фигурным вырезом горловины, со вставкой витража по центру в виде павлина. Спущенные декоративные рукава с перьями. Шлейф с перьями павлина.</p>
+                </div>
+            </div>
+
+            <div class="card fade-in">
+                <img src="https://i.postimg.cc/Y26cGDxf/14.jpg" alt="Дракон" class="card-img">
+                <div class="card-info">
+                    <h3>Дракон</h3>
+                    <p>Футболка со спущенным окатом рукава, имитированными шипами на правом рукаве, нарисованным драконьим глазом в стиле витража. Внизу — спортивные штаны на резинке.</p>
+                </div>
+            </div>
+
+            <div class="card fade-in">
+                <img src="https://i.postimg.cc/xjvrJpPk/6.jpg" alt="Бабочка" class="card-img">
+                <div class="card-info">
+                    <h3>Бабочка (Для собак)</h3>
+                    <p>Кофта для собаки, шлейка и крылья с витражным декором. Идеально для праздничных мероприятий и фотосессий. Включает разноцветный поводок.</p>
+                </div>
+            </div>
+
+            <div class="card fade-in">
+                <img src="https://i.postimg.cc/gcV9XtKM/18.jpg" alt="Аксессуары" class="card-img">
+                <div class="card-info">
+                    <h3>Аксессуары</h3>
+                    <p>3D-печатные кроссовки с градиентной покраской, стеклянная сумка с витражными вставками, серьги-птицы, вязаный рюкзак.</p>
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+    <section id="technique">
+        <h2 class="section-title fade-in">ТЕХНИКА И ЦВЕТА</h2>
+        <p class="technique-text fade-in">
+            <strong>Австралийский витраж</strong> — современная техника лоскутного шитья, имитирующая витражи с помощью цветных лоскутов и тёмных "рам". Чёрный цвет служит основой, подчёркивая глубину, а яркие акценты символизируют свет и энергию.
+        </p>
+        <div class="colors fade-in">
+            <div class="color-dot" style="background: #e8a598; color: #e8a598;"></div>
+            <div class="color-dot" style="background: #9db4c9; color: #9db4c9;"></div>
+            <div class="color-dot" style="background: #f4d9a8; color: #f4d9a8;"></div>
+            <div class="color-dot" style="background: #f0b99a; color: #f0b99a;"></div>
+            <div class="color-dot" style="background: #c9b1e8; color: #c9b1e8;"></div>
+        </div>
+    </section>
+
+    <section id="gallery">
+        <h2 class="section-title fade-in">ГАЛЕРЕЯ</h2>
+        <div class="gallery-wrap fade-in">
+            <div class="gallery-item"><img src="https://i.postimg.cc/kMQr6YyB/2.jpg" alt="Сизо 1"></div>
+            <div class="gallery-item"><img src="https://i.postimg.cc/WpGRFY7k/9.jpg" alt="Сизо 2"></div>
+            <div class="gallery-item"><img src="https://i.postimg.cc/bYxXDVR2/8.jpg" alt="Сизо 3"></div>
+            
+            <div class="gallery-item"><img src="https://i.postimg.cc/SQ6021Gn/5.jpg" alt="Тукан 1"></div>
+            <div class="gallery-item"><img src="https://i.postimg.cc/fWc4tqv7/13.jpg" alt="Тукан 2"></div>
+            
+            <div class="gallery-item"><img src="https://i.postimg.cc/PfWGpVMZ/11.jpg" alt="Павлин 1"></div>
+            <div class="gallery-item"><img src="https://i.postimg.cc/9Xd3RgB0/4.jpg" alt="Павлин 2"></div>
+            <div class="gallery-item"><img src="https://i.postimg.cc/Y26cGDxf/14.jpg" alt="Павлин 3"></div>
+            
+            <div class="gallery-item"><img src="https://i.postimg.cc/HWwGcvtj/3.jpg" alt="Дракон 1"></div>
+            <div class="gallery-item"><img src="https://i.postimg.cc/nV48jS13/17.jpg" alt="Дракон 2"></div>
+            
+            <div class="gallery-item"><img src="https://i.postimg.cc/xjvrJpPk/6.jpg" alt="Бабочка 1"></div>
+            <div class="gallery-item"><img src="https://i.postimg.cc/tR30Zvzz/16.jpg" alt="Бабочка 2"></div>
+            
+            <div class="gallery-item"><img src="https://i.postimg.cc/gcV9XtKM/18.jpg" alt="Аксессуары 1"></div>
+            <div class="gallery-item"><img src="https://i.postimg.cc/c1Rqgkcg/7.jpg" alt="Аксессуары 2"></div>
+            <div class="gallery-item"><img src="https://i.postimg.cc/tR30Zvz6/10.jpg" alt="Аксессуары 3"></div>
+            <div class="gallery-item"><img src="https://i.postimg.cc/2jQpb9x7/15.jpg" alt="Аксессуары 4"></div>
+            
+            <div class="gallery-item"><img src="https://i.postimg.cc/66rs2bhn/12.jpg" alt="Групповое фото"></div>
+            <div class="gallery-item"><img src="https://i.postimg.cc/wxXKy4kB/1.jpg" alt="Доп фото"></div>
+        </div>
+    </section>
+
+    <section id="contact">
+        <h2 class="section-title fade-in">КОНТАКТЫ</h2>
+        <div class="contact-box fade-in">
+            <p class="contact-text">Хотите заказать уникальную вещь из коллекции или обсудить индивидуальный проект? Подписывайтесь на наш Telegram канал!</p>
+            <a href="https://t.me/vitrainie_animals" class="contact-btn" target="_blank">✈️ Перейти в Telegram</a>
+        </div>
+    </section>
+
+    <footer>
+        <p>© 2026 Витражные Животные. Все права защищены.<br>Проект участника Всероссийской олимпиады школьников по труду (технологии).</p>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const observerOptions = { threshold: 0.1 };
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('visible');
+                    }
+                });
+            }, observerOptions);
+            document.querySelectorAll('.fade-in').forEach(el => observer.observe(el));
+        });
+    </script>
+</body>
+</html>
